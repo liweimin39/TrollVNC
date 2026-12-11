@@ -63,6 +63,11 @@ on:
         required: false
         default: ""
 
+# 防止连续推送时旧任务一直排队占用 macOS 并发名额
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   FINALPACKAGE: 1
   HOMEBREW_NO_AUTO_UPDATE: 1
@@ -181,7 +186,8 @@ jobs:
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/release'
     needs: build
-    runs-on: macos-15
+    # 只做产物下载和 Release 创建，不需要 macOS，用 Linux runner 省 macOS 配额
+    runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
